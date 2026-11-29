@@ -5,31 +5,28 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app/app.dart';
 import 'app/di/app_dependencies.dart';
 
-const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const _supabasePublishableKey = String.fromEnvironment(
-  'SUPABASE_PUBLISHABLE_KEY',
-);
-const _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
-
-String get _effectiveSupabaseKey => _supabasePublishableKey.isNotEmpty
-    ? _supabasePublishableKey
-    : _supabaseAnonKey;
+// Membaca variabel environment yang dikirim saat build/run via --dart-define-from-file=env.json
+const String _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const String _supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 Future<void> main() async {
+  // Memastikan binding Flutter siap sebelum menjalankan operasi async
   WidgetsFlutterBinding.ensureInitialized();
 
-  final supabaseKey = _effectiveSupabaseKey;
-  if (_supabaseUrl.isEmpty || supabaseKey.isEmpty) {
+  // Validasi awal: tampilkan layar peringatan jika env.json belum dimuat
+  if (_supabaseUrl.isEmpty || _supabaseAnonKey.isEmpty) {
     runApp(const _MissingConfigApp());
     return;
   }
 
+  // Inisialisasi format tanggal bahasa Indonesia (id_ID) dan koneksi Supabase
   await initializeDateFormatting('id_ID');
-  await Supabase.initialize(url: _supabaseUrl, publishableKey: supabaseKey);
+  await Supabase.initialize(url: _supabaseUrl, anonKey: _supabaseAnonKey);
 
   runApp(AsaWicaraApp(dependencies: AppDependencies.create()));
 }
 
+/// Layar fallback khusus mode pengembangan jika konfigurasi env.json terlewat.
 class _MissingConfigApp extends StatelessWidget {
   const _MissingConfigApp();
 
@@ -43,7 +40,8 @@ class _MissingConfigApp extends StatelessWidget {
           child: Center(
             child: Text(
               'Konfigurasi Supabase belum terbaca.\n'
-              'Jalankan aplikasi dengan --dart-define-from-file=env.json',
+              'Jalankan aplikasi dengan:\n'
+              'flutter run --dart-define-from-file=env.json',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18),
             ),
