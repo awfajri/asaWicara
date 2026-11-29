@@ -21,7 +21,11 @@ Future<void> main() async {
 
   // Inisialisasi format tanggal bahasa Indonesia (id_ID) dan koneksi Supabase
   await initializeDateFormatting('id_ID');
-  await Supabase.initialize(url: _supabaseUrl, anonKey: _supabaseAnonKey);
+  await Supabase.initialize(
+    url: _supabaseUrl,
+    // publishableKey menerima anon public key (eyJhbGci...) maupun sb_publishable_...
+    publishableKey: _supabaseAnonKey,
+  );
 
   runApp(AsaWicaraApp(dependencies: AppDependencies.create()));
 }
