@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:asa_wicara/features/auth/domain/models/caregiver_model.dart';
+import 'package:asa_wicara/features/history/domain/models/exercise_history_models.dart';
 import 'package:asa_wicara/features/patient/domain/models/patient_model.dart';
 
 void main() {
@@ -62,6 +63,40 @@ void main() {
         'relationship': 'Ayah',
       });
       expect(model.ageYears, isNull);
+    });
+  });
+
+  group('ExerciseHistoryModels', () {
+    test('session parses Supabase data and defaults optional values', () {
+      final session = ExerciseSessionModel.fromJson({
+        'id': 's1',
+        'patient_id': 'p1',
+        'started_at': '2026-11-29T10:00:00Z',
+        'completed_at': null,
+        'duration_seconds': 42,
+        'status': 'completed',
+        'completed_vowels_count': 5,
+      });
+
+      expect(session.id, 's1');
+      expect(session.isCompleted, isTrue);
+      expect(session.durationSeconds, 42);
+      expect(session.completedAt, isNull);
+    });
+
+    test('record parses audio path and duration', () {
+      final record = ExerciseRecordModel.fromJson({
+        'id': 'r1',
+        'session_id': 's1',
+        'vowel': 'A',
+        'audio_path': 'c1/p1/s1/a.m4a',
+        'duration_seconds': 8,
+        'recorded_at': '2026-11-29T10:00:08Z',
+      });
+
+      expect(record.vowel, 'A');
+      expect(record.audioPath, 'c1/p1/s1/a.m4a');
+      expect(record.durationSeconds, 8);
     });
   });
 }

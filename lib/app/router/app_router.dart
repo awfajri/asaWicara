@@ -18,6 +18,8 @@ import '../../features/patient/presentation/pages/patient_home_page.dart';
 import '../../features/exercise/presentation/pages/exercise_page.dart';
 import '../../features/exercise/presentation/pages/exercise_completion_page.dart';
 import '../../features/history/presentation/pages/history_page.dart';
+import '../../features/history/presentation/pages/history_detail_page.dart';
+import '../../features/history/domain/models/exercise_history_models.dart';
 
 /// Router Fase 1: splash, auth, complete profile, dan dashboard sementara.
 /// Rute pasien/latihan/riwayat ditambahkan pada fase berikutnya.
@@ -75,6 +77,11 @@ class AppRouter {
         ),
       ),
       GoRoute(path: '/history', builder: (_, _) => const HistoryPage()),
+      GoRoute(
+        path: '/history/detail',
+        builder: (_, state) =>
+            HistoryDetailPage(session: state.extra as ExerciseSessionModel),
+      ),
     ],
   );
 
