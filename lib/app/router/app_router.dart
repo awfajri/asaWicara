@@ -16,6 +16,7 @@ import '../../features/patient/domain/models/patient_model.dart';
 import '../../features/patient/presentation/pages/patient_form_page.dart';
 import '../../features/patient/presentation/pages/patient_home_page.dart';
 import '../../features/exercise/presentation/pages/exercise_page.dart';
+import '../../features/exercise/presentation/pages/exercise_completion_page.dart';
 import '../../features/history/presentation/pages/history_page.dart';
 
 /// Router Fase 1: splash, auth, complete profile, dan dashboard sementara.
@@ -66,6 +67,12 @@ class AppRouter {
       GoRoute(
         path: '/patient/exercise',
         builder: (_, _) => const ExercisePage(),
+      ),
+      GoRoute(
+        path: '/patient/exercise/complete',
+        builder: (_, state) => ExerciseCompletionPage(
+          totalDurationSeconds: state.extra is int ? state.extra as int : 0,
+        ),
       ),
       GoRoute(path: '/history', builder: (_, _) => const HistoryPage()),
     ],
