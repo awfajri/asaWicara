@@ -21,6 +21,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthLoginSubmitted>(_onLoginSubmitted);
     on<AuthRegisterSubmitted>(_onRegisterSubmitted);
     on<AuthCompleteProfileSubmitted>(_onCompleteProfileSubmitted);
+    on<AuthCaregiverProfileUpdateSubmitted>(_onCaregiverProfileUpdateSubmitted);
     on<AuthForgotPasswordSubmitted>(_onForgotPasswordSubmitted);
     on<AuthLogoutRequested>(_onLogoutRequested);
   }
@@ -149,6 +150,36 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(const AuthState(status: AuthStatus.passwordResetSent));
     } on AppException catch (e) {
       emit(AuthState(status: AuthStatus.failure, errorMessage: e.message));
+    }
+  }
+
+  Future<void> _onCaregiverProfileUpdateSubmitted(
+    AuthCaregiverProfileUpdateSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    final current = state.caregiver;
+    if (current == null) {
+      emit(const AuthState(status: AuthStatus.unauthenticated));
+      return;
+    }
+
+    emit(state.copyWith(status: AuthStatus.loading, errorMessage: null));
+    try {
+      final updatedCaregiver = await _authRepository.updateCaregiverProfile(
+        caregiverId: current.id,
+        fullName: event.fullName,
+        phone: event.phone,
+      );
+      emit(
+        AuthState(
+          status: AuthStatus.authenticated,
+          caregiver: updatedCaregiver,
+        ),
+      );
+    } on AppException catch (error) {
+      emit(
+        state.copyWith(status: AuthStatus.failure, errorMessage: error.message),
+      );
     }
   }
 

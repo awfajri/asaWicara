@@ -79,10 +79,11 @@ class AppTheme {
       ),
       cardTheme: CardThemeData(
         color: AppColors.surface,
-        elevation: 0,
+        elevation: 2,
+        shadowColor: AppColors.cardShadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.cardRadius),
-          side: const BorderSide(color: AppColors.border, width: 1.5),
+          side: const BorderSide(color: Colors.white, width: 1.5),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(

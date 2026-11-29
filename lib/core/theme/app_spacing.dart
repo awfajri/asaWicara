@@ -7,6 +7,6 @@ class AppSpacing {
   static const double lg = 24.0;
   static const double xl = 32.0;
 
-  static const double primaryButtonHeight = 64.0;
-  static const double cardRadius = 18.0;
+  static const double primaryButtonHeight = 58.0;
+  static const double cardRadius = 28.0;
 }

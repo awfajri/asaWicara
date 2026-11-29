@@ -62,6 +62,19 @@ class AuthCompleteProfileSubmitted extends AuthEvent {
   ];
 }
 
+class AuthCaregiverProfileUpdateSubmitted extends AuthEvent {
+  final String fullName;
+  final String? phone;
+
+  const AuthCaregiverProfileUpdateSubmitted({
+    required this.fullName,
+    this.phone,
+  });
+
+  @override
+  List<Object?> get props => [fullName, phone];
+}
+
 class AuthForgotPasswordSubmitted extends AuthEvent {
   final String email;
 

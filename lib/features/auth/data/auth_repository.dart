@@ -138,6 +138,28 @@ class AuthRepository {
     }
   }
 
+  Future<CaregiverModel> updateCaregiverProfile({
+    required String caregiverId,
+    required String fullName,
+    String? phone,
+  }) async {
+    try {
+      final updated = await _client
+          .from('caregivers')
+          .update({
+            'full_name': fullName.trim(),
+            'phone': (phone?.trim().isEmpty ?? true) ? null : phone!.trim(),
+          })
+          .eq('id', caregiverId)
+          .select()
+          .single();
+
+      return CaregiverModel.fromJson(updated);
+    } catch (_) {
+      throw const AppException('Gagal memperbarui profil pendamping.');
+    }
+  }
+
   Future<void> sendPasswordResetEmail({required String email}) async {
     try {
       await _client.auth.resetPasswordForEmail(email.trim());

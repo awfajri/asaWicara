@@ -6,7 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
-import '../../../../core/widgets/geriatric_info_banner.dart';
+import '../../../../core/widgets/asawicara_scaffold_bg.dart';
 import '../../../../core/widgets/state_feedback_views.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../patient/presentation/cubit/patient_cubit.dart';
@@ -98,15 +98,7 @@ class _ExerciseView extends StatelessWidget {
         if (!didPop) _confirmExitExercise(context);
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Latihan Vokal AIUEO'),
-          leading: IconButton(
-            iconSize: 28,
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => _confirmExitExercise(context),
-          ),
-        ),
-        body: SafeArea(
+        body: AsaWicaraBackground(
           child: BlocConsumer<ExerciseBloc, ExerciseState>(
             listener: (context, state) {
               if (state.status == ExerciseStepStatus.sessionCompleted) {
@@ -120,7 +112,7 @@ class _ExerciseView extends StatelessWidget {
               if (state.status == ExerciseStepStatus.initial ||
                   state.status == ExerciseStepStatus.startingSession) {
                 return const GeriatricLoadingView(
-                  message: 'Menyiapkan sesi latihan AIUEO...',
+                  message: 'Menyiapkan sesi latihan...',
                 );
               }
 
@@ -139,50 +131,104 @@ class _ExerciseView extends StatelessWidget {
 
               final bloc = context.read<ExerciseBloc>();
 
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(AppSpacing.lg),
+              return SafeArea(
+                top: false,
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (state.errorMessage != null) ...[
-                      GeriatricInfoBanner(
-                        title: 'Perhatian',
-                        message: state.errorMessage!,
-                        icon: Icons.warning_amber_rounded,
-                        backgroundColor: AppColors.dangerContainer,
-                        iconColor: AppColors.danger,
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.fromLTRB(
+                        20,
+                        MediaQuery.of(context).padding.top + 14,
+                        20,
+                        20,
                       ),
-                      const SizedBox(height: AppSpacing.md),
-                    ],
-                    VowelDisplayCard(
-                      guide: state.currentGuide,
-                      currentStep: state.currentIndex + 1,
-                      totalSteps: AppConstants.aiueoGuides.length,
-                    ),
-                    const SizedBox(height: AppSpacing.lg),
-                    RecordingControls(
-                      state: state,
-                      onStartRecord: () =>
-                          bloc.add(const ExerciseRecordingStarted()),
-                      onStopRecord: () =>
-                          bloc.add(const ExerciseRecordingStopped()),
-                      onPlayPreview: () =>
-                          bloc.add(const ExercisePreviewPlayed()),
-                      onRetake: () => bloc.add(const ExerciseRetakeRequested()),
-                      onSaveAndNext: () => bloc.add(
-                        ExerciseSaveAndNextRequested(
-                          patientId: patientId,
-                          caregiverId: caregiverId,
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [AppColors.bannerStart, AppColors.bannerEnd],
+                        ),
+                        borderRadius: BorderRadius.vertical(
+                          bottom: Radius.circular(28),
                         ),
                       ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          _HeaderCircleButton(
+                            icon: Icons.arrow_back_rounded,
+                            onTap: () => _confirmExitExercise(context),
+                          ),
+                          Text(
+                            'Huruf ${state.currentIndex + 1} dari ${AppConstants.aiueoGuides.length}',
+                            style: Theme.of(context).textTheme.titleLarge
+                                ?.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                          ),
+                          _HeaderCircleButton(
+                            icon: Icons.volume_up_outlined,
+                            onTap: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Tips: ${state.currentGuide.caregiverTip}',
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ],
+                      ),
                     ),
-                    const SizedBox(height: AppSpacing.lg),
-                    GeriatricInfoBanner(
-                      title: 'Tips Pendamping',
-                      message: state.currentGuide.caregiverTip,
-                      icon: Icons.support_agent_rounded,
-                      backgroundColor: AppColors.secondaryContainer,
-                      iconColor: AppColors.secondary,
+                    Expanded(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Column(
+                          children: [
+                            if (state.errorMessage != null) ...[
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(12),
+                                margin: const EdgeInsets.only(bottom: 16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.dangerContainer,
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: Text(
+                                  state.errorMessage!,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: AppColors.danger,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                ),
+                              ),
+                            ],
+                            VowelDisplayCard(state: state),
+                            const SizedBox(height: AppSpacing.xl),
+                            RecordingControls(
+                              state: state,
+                              onStartRecord: () =>
+                                  bloc.add(const ExerciseRecordingStarted()),
+                              onStopRecord: () =>
+                                  bloc.add(const ExerciseRecordingStopped()),
+                              onPlayPreview: () =>
+                                  bloc.add(const ExercisePreviewPlayed()),
+                              onRetake: () =>
+                                  bloc.add(const ExerciseRetakeRequested()),
+                              onSaveAndNext: () => bloc.add(
+                                ExerciseSaveAndNextRequested(
+                                  patientId: patientId,
+                                  caregiverId: caregiverId,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -190,6 +236,33 @@ class _ExerciseView extends StatelessWidget {
             },
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HeaderCircleButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _HeaderCircleButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.55),
+            width: 1.5,
+          ),
+        ),
+        child: Icon(icon, color: Colors.white, size: 22),
       ),
     );
   }

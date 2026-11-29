@@ -52,8 +52,12 @@ create table if not exists public.exercise_sessions (
     check (status in ('in_progress', 'completed', 'interrupted')),
   completed_vowels_count integer not null default 0
     check (completed_vowels_count between 0 and 5),
+  caregiver_feedback text,
   created_at timestamptz not null default now()
 );
+
+alter table public.exercise_sessions
+  add column if not exists caregiver_feedback text;
 
 create index if not exists idx_sessions_patient_started
   on public.exercise_sessions(patient_id, started_at desc);

@@ -10,6 +10,73 @@ class ExerciseRepository {
 
   const ExerciseRepository(this._client);
 
+  Future<int> fetchWeeklyCompletedSessionsCount(String patientId) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final weekStart = today.subtract(Duration(days: today.weekday - 1));
+    final nextWeekStart = weekStart.add(const Duration(days: 7));
+
+    try {
+      final rows = await _client
+          .from('exercise_sessions')
+          .select('id')
+          .eq('patient_id', patientId)
+          .eq('status', 'completed')
+          .gte('started_at', weekStart.toUtc().toIso8601String())
+          .lt('started_at', nextWeekStart.toUtc().toIso8601String());
+      return (rows as List<dynamic>).length;
+    } catch (_) {
+      throw const AppException('Gagal memuat jumlah sesi latihan minggu ini.');
+    }
+  }
+
+  Future<String?> fetchLatestCaregiverFeedback(String patientId) async {
+    try {
+      final row = await _client
+          .from('exercise_sessions')
+          .select('caregiver_feedback')
+          .eq('patient_id', patientId)
+          .eq('status', 'completed')
+          .order('completed_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      final feedback = row?['caregiver_feedback'] as String?;
+      return feedback?.trim().isEmpty == true ? null : feedback?.trim();
+    } catch (_) {
+      throw const AppException('Gagal memuat pesan dari pendamping.');
+    }
+  }
+
+  Future<void> saveFeedbackForLatestCompletedSession({
+    required String patientId,
+    required String feedback,
+  }) async {
+    try {
+      final session = await _client
+          .from('exercise_sessions')
+          .select('id')
+          .eq('patient_id', patientId)
+          .eq('status', 'completed')
+          .order('completed_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (session == null) {
+        throw const AppException(
+          'Pasien belum memiliki sesi latihan yang selesai.',
+        );
+      }
+
+      await _client
+          .from('exercise_sessions')
+          .update({'caregiver_feedback': feedback.trim()})
+          .eq('id', session['id'] as String);
+    } on AppException {
+      rethrow;
+    } catch (_) {
+      throw const AppException('Gagal menyimpan pesan untuk pasien.');
+    }
+  }
+
   Future<String> createSession({
     required String patientId,
     required String caregiverId,
