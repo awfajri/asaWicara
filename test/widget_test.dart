@@ -9,7 +9,7 @@ import 'package:asa_wicara/features/exercise/presentation/widgets/recording_cont
 import 'package:asa_wicara/features/exercise/presentation/widgets/vowel_display_card.dart';
 import 'package:asa_wicara/features/caregiver/presentation/widgets/patient_switcher_card.dart';
 import 'package:asa_wicara/features/patient/domain/models/patient_model.dart';
-import 'package:asa_wicara/features/patient/presentation/widgets/patient_floating_nav_bar.dart';
+import 'package:asa_wicara/core/widgets/role_bottom_nav_bars.dart';
 
 void main() {
   testWidgets('primary button meets the minimum touch target', (tester) async {
@@ -122,32 +122,6 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('patient floating navigation fits a narrow screen', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(320, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: Scaffold(
-          body: Align(
-            alignment: Alignment.bottomCenter,
-            child: PatientFloatingNavBar(
-              onExerciseTap: _noop,
-              onHistoryTap: _noop,
-              onExitPatientModeTap: _noop,
-            ),
-          ),
-        ),
-      ),
-    );
-
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('vowel card changes its feedback after recording', (
     tester,
   ) async {
@@ -215,6 +189,27 @@ void main() {
     expect(find.text('Dengarkan Rekaman'), findsOneWidget);
     expect(find.text('Rekam Ulang'), findsOneWidget);
     expect(find.text('Simpan & Lanjutkan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bottom navigation bar shows four tabs on a narrow screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: PatientBottomNavBar(currentIndex: 0)),
+      ),
+    );
+
+    expect(find.text('Beranda'), findsOneWidget);
+    expect(find.text('Materi'), findsOneWidget);
+    expect(find.text('Progres'), findsOneWidget);
+    expect(find.text('Profil'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

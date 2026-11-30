@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/state_feedback_views.dart';
+import '../../../../core/widgets/role_bottom_nav_bars.dart';
 import '../../../patient/presentation/cubit/patient_cubit.dart';
 import '../../data/history_repository.dart';
 import '../../domain/models/exercise_history_models.dart';
@@ -22,6 +23,10 @@ class HistoryPage extends StatelessWidget {
       (PatientCubit cubit) => cubit.state.activePatient,
     );
 
+    final isPatientModeActive = context.select(
+      (PatientCubit cubit) => cubit.state.isPatientModeActive,
+    );
+
     if (patient == null) {
       return Scaffold(
         appBar: AppBar(title: const Text('Riwayat Latihan')),
@@ -32,6 +37,9 @@ class HistoryPage extends StatelessWidget {
                 'Pilih profil pasien terlebih dahulu untuk melihat riwayat.',
           ),
         ),
+        bottomNavigationBar: isPatientModeActive
+            ? null
+            : const CaregiverBottomNavBar(currentIndex: 2),
       );
     }
 
@@ -39,7 +47,11 @@ class HistoryPage extends StatelessWidget {
       create: (_) =>
           HistoryCubit(repository: HistoryRepository(Supabase.instance.client))
             ..loadSessions(patient.id),
-      child: _HistoryView(patientName: patient.nickname, patientId: patient.id),
+      child: _HistoryView(
+        patientName: patient.nickname,
+        patientId: patient.id,
+        isPatientModeActive: isPatientModeActive,
+      ),
     );
   }
 }
@@ -47,8 +59,13 @@ class HistoryPage extends StatelessWidget {
 class _HistoryView extends StatelessWidget {
   final String patientName;
   final String patientId;
+  final bool isPatientModeActive;
 
-  const _HistoryView({required this.patientName, required this.patientId});
+  const _HistoryView({
+    required this.patientName,
+    required this.patientId,
+    required this.isPatientModeActive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +143,9 @@ class _HistoryView extends StatelessWidget {
           },
         ),
       ),
+      bottomNavigationBar: isPatientModeActive
+          ? null
+          : const CaregiverBottomNavBar(currentIndex: 2),
     );
   }
 }

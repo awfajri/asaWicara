@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../history/domain/models/exercise_history_models.dart';
+
 class RecentActivitySection extends StatelessWidget {
   final String title;
   final String patientNickname;
@@ -14,27 +15,26 @@ class RecentActivitySection extends StatelessWidget {
   final VoidCallback onSeeAll;
   final ValueChanged<ExerciseSessionModel>? onSessionTap;
   const RecentActivitySection({
-      super.key,
-      this.title = 'Aktivitas Terbaru',
-      required this.patientNickname,
-      required this.sessions,
-      this.maxItems = 2,
-      this.isLoading = false,
-      this.errorMessage,
-      this.onRetry,
-      required this.onSeeAll,
-      this.onSessionTap,
+    super.key,
+    this.title = 'Aktivitas Terbaru',
+    required this.patientNickname,
+    required this.sessions,
+    this.maxItems = 2,
+    this.isLoading = false,
+    this.errorMessage,
+    this.onRetry,
+    required this.onSeeAll,
+    this.onSessionTap,
   });
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final sorted = [...sessions]
-    ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     final visibleSessions = sorted.take(maxItems).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -56,56 +56,58 @@ class RecentActivitySection extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         if (isLoading)
-        const _StatusContainer(
-          child: Row(
-            children: [
-              SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
-              ),
-              SizedBox(width: 12),
-              Text('Memuat aktivitas latihan...'),
-            ],
-          ),
-        )
+          const _StatusContainer(
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
+                SizedBox(width: 12),
+                Text('Memuat aktivitas latihan...'),
+              ],
+            ),
+          )
         else if (errorMessage != null)
-        _StatusContainer(
-          borderColor: AppColors.danger,
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  errorMessage!,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: AppColors.danger,
+          _StatusContainer(
+            borderColor: AppColors.danger,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    errorMessage!,
+                    style: textTheme.bodyMedium?.copyWith(
+                      color: AppColors.danger,
+                    ),
                   ),
                 ),
-              ),
 
-              if (onRetry != null)
-              TextButton(
-                onPressed: onRetry,
-                child: const Text('Coba Lagi'),
-              ),
-            ],
-          ),
-        )
+                if (onRetry != null)
+                  TextButton(
+                    onPressed: onRetry,
+                    child: const Text('Coba Lagi'),
+                  ),
+              ],
+            ),
+          )
         else if (visibleSessions.isEmpty)
-        _StatusContainer(
-          child: Text(
-            'Belum ada aktivitas latihan untuk $patientNickname.',
-            style: textTheme.bodyMedium,
-          ),
-        )
+          _StatusContainer(
+            child: Text(
+              'Belum ada aktivitas latihan untuk $patientNickname.',
+              style: textTheme.bodyMedium,
+            ),
+          )
         else
-        ...visibleSessions.map((session) {
+          ...visibleSessions.map((session) {
             final isDone = session.isCompleted;
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                onTap: onSessionTap == null ? null : () => onSessionTap!(session),
+                onTap: onSessionTap == null
+                    ? null
+                    : () => onSessionTap!(session),
                 child: Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -131,7 +133,6 @@ class RecentActivitySection extends StatelessWidget {
                         ),
                         child: const Center(
                           child: HugeIcon(
-
                             icon: HugeIcons.strokeRoundedMic01,
                             color: AppColors.primary,
                             size: 20,
@@ -154,7 +155,9 @@ class RecentActivitySection extends StatelessWidget {
                               '$patientNickname • ${DateFormatter.formatFullDateTime(session.startedAt)}',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: textTheme.bodyMedium?.copyWith(fontSize: 13),
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -167,8 +170,8 @@ class RecentActivitySection extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isDone
-                          ? AppColors.successContainer
-                          : AppColors.secondaryContainer,
+                              ? AppColors.successContainer
+                              : AppColors.secondaryContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
@@ -177,9 +180,8 @@ class RecentActivitySection extends StatelessWidget {
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: isDone
-                            ? AppColors.success
-                            : AppColors.secondary,
-
+                                ? AppColors.success
+                                : AppColors.secondary,
                           ),
                         ),
                       ),
@@ -188,17 +190,18 @@ class RecentActivitySection extends StatelessWidget {
                 ),
               ),
             );
-        }),
+          }),
       ],
     );
   }
 }
+
 class _StatusContainer extends StatelessWidget {
   final Widget child;
   final Color borderColor;
   const _StatusContainer({
-      required this.child,
-      this.borderColor = AppColors.border,
+    required this.child,
+    this.borderColor = AppColors.border,
   });
   @override
   Widget build(BuildContext context) {

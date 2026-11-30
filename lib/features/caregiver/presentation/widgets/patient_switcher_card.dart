@@ -4,6 +4,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/date_formatter.dart';
 import '../../../patient/domain/models/patient_model.dart';
+
 class PatientSwitcherCard extends StatelessWidget {
   final List<PatientModel> patients;
   final PatientModel? activePatient;
@@ -14,21 +15,22 @@ class PatientSwitcherCard extends StatelessWidget {
   final VoidCallback onAddPatient;
   final VoidCallback? onEditActivePatient;
   const PatientSwitcherCard({
-      super.key,
-      required this.patients,
-      required this.activePatient,
-      this.weeklyCompletedCount = 0,
-      this.latestCompletedAt,
-      this.hasAnyHistory = false,
-      required this.onSelectPatient,
-      required this.onAddPatient,
-      this.onEditActivePatient,
+    super.key,
+    required this.patients,
+    required this.activePatient,
+    this.weeklyCompletedCount = 0,
+    this.latestCompletedAt,
+    this.hasAnyHistory = false,
+    required this.onSelectPatient,
+    required this.onAddPatient,
+    this.onEditActivePatient,
   });
   String _activityHeadline() {
     if (!hasAnyHistory) return 'Belum ada riwayat latihan';
     if (weeklyCompletedCount <= 0) return 'Belum ada latihan minggu ini';
     return '$weeklyCompletedCount sesi latihan selesai minggu ini';
   }
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -36,7 +38,6 @@ class PatientSwitcherCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(AppSpacing.lg),
       decoration: BoxDecoration(
-
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(28),
         border: Border.all(color: Colors.white, width: 1.5),
@@ -85,7 +86,6 @@ class PatientSwitcherCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
-
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const HugeIcon(
@@ -110,15 +110,15 @@ class PatientSwitcherCard extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           if (patients.isEmpty)
-          Text(
-            'Belum ada profil pasien. Ketuk Tambah Pasien untuk memulai.',
-            style: textTheme.bodyMedium,
-          )
+            Text(
+              'Belum ada profil pasien. Ketuk Tambah Pasien untuk memulai.',
+              style: textTheme.bodyMedium,
+            )
           else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: patients.map((patient) {
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: patients.map((patient) {
                   final isSelected = activePatient?.id == patient.id;
                   return Padding(
                     padding: const EdgeInsets.only(right: 8),
@@ -133,9 +133,8 @@ class PatientSwitcherCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-
-                          ? AppColors.primary
-                          : AppColors.surfaceVariant,
+                              ? AppColors.primary
+                              : AppColors.surfaceVariant,
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: Row(
@@ -153,8 +152,8 @@ class PatientSwitcherCard extends StatelessWidget {
                               patient.nickname,
                               style: textTheme.bodyMedium?.copyWith(
                                 color: isSelected
-                                ? Colors.white
-                                : AppColors.textPrimary,
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 14,
                               ),
@@ -164,9 +163,9 @@ class PatientSwitcherCard extends StatelessWidget {
                       ),
                     ),
                   );
-              }).toList(),
+                }).toList(),
+              ),
             ),
-          ),
           if (activePatient != null) ...[
             const SizedBox(height: AppSpacing.md),
             Container(
@@ -181,7 +180,6 @@ class PatientSwitcherCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-
                       const CircleAvatar(
                         radius: 22,
                         backgroundColor: AppColors.primaryContainer,
@@ -207,30 +205,31 @@ class PatientSwitcherCard extends StatelessWidget {
                             ),
                             Text(
                               activePatient!.ageYears != null
-                              ? '${activePatient!.relationship} • Usia ${activePatient!.ageYears} tahun'
-                              : activePatient!.relationship,
-                              style: textTheme.bodyMedium?.copyWith(fontSize: 13),
+                                  ? '${activePatient!.relationship} • Usia ${activePatient!.ageYears} tahun'
+                                  : activePatient!.relationship,
+                              style: textTheme.bodyMedium?.copyWith(
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
                       ),
                       if (onEditActivePatient != null)
-                      IconButton(
-                        tooltip: 'Edit profil pasien',
-                        onPressed: onEditActivePatient,
-                        icon: const HugeIcon(
-                          icon: HugeIcons.strokeRoundedPencilEdit01,
-                          color: AppColors.primary,
-                          size: 20,
+                        IconButton(
+                          tooltip: 'Edit profil pasien',
+                          onPressed: onEditActivePatient,
+                          icon: const HugeIcon(
+                            icon: HugeIcons.strokeRoundedPencilEdit01,
+                            color: AppColors.primary,
+                            size: 20,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   const Divider(height: 22, color: AppColors.border),
                   Row(
                     children: [
                       const HugeIcon(
-
                         icon: HugeIcons.strokeRoundedCalendarCheckIn01,
                         color: AppColors.primary,
                         size: 18,

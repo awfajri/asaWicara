@@ -10,6 +10,7 @@ import '../../../../core/widgets/geriatric_secondary_button.dart';
 import '../../../../core/widgets/role_bottom_nav_bars.dart';
 import '../../../caregiver/presentation/widgets/exit_patient_mode_dialog.dart';
 import '../cubit/patient_cubit.dart';
+
 class PatientProfilePage extends StatelessWidget {
   const PatientProfilePage({super.key});
   Future<void> _handleExitPatientMode(BuildContext context) async {
@@ -22,6 +23,7 @@ class PatientProfilePage extends StatelessWidget {
       context.go('/caregiver/dashboard');
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final patient = context.select((PatientCubit c) => c.state.activePatient);
@@ -78,8 +80,8 @@ class PatientProfilePage extends StatelessWidget {
                             ),
                             Text(
                               patient?.ageYears != null
-                              ? 'Panggilan: ${patient!.nickname} • ${patient.ageYears} tahun'
-                              : 'Panggilan: ${patient?.nickname ?? "-"}',
+                                  ? 'Panggilan: ${patient!.nickname} • ${patient.ageYears} tahun'
+                                  : 'Panggilan: ${patient?.nickname ?? "-"}',
                               style: textTheme.bodyMedium,
                             ),
                           ],
@@ -91,7 +93,6 @@ class PatientProfilePage extends StatelessWidget {
                 const SizedBox(height: AppSpacing.md),
                 // Navigasi ke Tentang & Kredit
                 Card(
-
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),

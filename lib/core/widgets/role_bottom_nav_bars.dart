@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'asawicara_bottom_nav_bar.dart';
+
 /// Bottom Navigation 4 tab khusus Role Pendamping (Caregiver).
 class CaregiverBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -11,10 +12,7 @@ class CaregiverBottomNavBar extends StatelessWidget {
     return AsaWicaraBottomNavBar(
       currentIndex: currentIndex,
       items: const [
-        AsaWicaraNavItem(
-          label: 'Beranda',
-          icon: HugeIcons.strokeRoundedHome01,
-        ),
+        AsaWicaraNavItem(label: 'Beranda', icon: HugeIcons.strokeRoundedHome01),
         AsaWicaraNavItem(
           label: 'Pasien',
           icon: HugeIcons.strokeRoundedUserGroup,
@@ -24,27 +22,25 @@ class CaregiverBottomNavBar extends StatelessWidget {
 
           icon: HugeIcons.strokeRoundedClock01,
         ),
-        AsaWicaraNavItem(
-          label: 'Profil',
-          icon: HugeIcons.strokeRoundedUser,
-        ),
+        AsaWicaraNavItem(label: 'Profil', icon: HugeIcons.strokeRoundedUser),
       ],
       onTap: (index) {
         if (index == currentIndex) return;
         switch (index) {
           case 0:
-          context.go('/caregiver/dashboard');
+            context.go('/caregiver/dashboard');
           case 1:
-          context.go('/caregiver/patients');
+            context.go('/caregiver/patients');
           case 2:
-          context.go('/history');
+            context.go('/history');
           case 3:
-          context.go('/caregiver/profile');
+            context.go('/caregiver/profile');
         }
       },
     );
   }
 }
+
 /// Bottom Navigation 4 tab khusus Role Pasien (Progres dipisah dari Riwayat).
 class PatientBottomNavBar extends StatelessWidget {
   final int currentIndex;
@@ -54,10 +50,7 @@ class PatientBottomNavBar extends StatelessWidget {
     return AsaWicaraBottomNavBar(
       currentIndex: currentIndex,
       items: const [
-        AsaWicaraNavItem(
-          label: 'Beranda',
-          icon: HugeIcons.strokeRoundedHome01,
-        ),
+        AsaWicaraNavItem(label: 'Beranda', icon: HugeIcons.strokeRoundedHome01),
         AsaWicaraNavItem(
           label: 'Materi',
           icon: HugeIcons.strokeRoundedBookOpen01,
@@ -66,23 +59,19 @@ class PatientBottomNavBar extends StatelessWidget {
           label: 'Progres',
           icon: HugeIcons.strokeRoundedAnalytics01,
         ),
-        AsaWicaraNavItem(
-
-          label: 'Profil',
-          icon: HugeIcons.strokeRoundedUser,
-        ),
+        AsaWicaraNavItem(label: 'Profil', icon: HugeIcons.strokeRoundedUser),
       ],
       onTap: (index) {
         if (index == currentIndex) return;
         switch (index) {
           case 0:
-          context.go('/patient/home');
+            context.go('/patient/home');
           case 1:
-          context.push('/patient/exercise');
+            context.push('/patient/exercise');
           case 2:
-          context.go('/patient/progress');
+            context.go('/patient/progress');
           case 3:
-          context.go('/patient/profile');
+            context.go('/patient/profile');
         }
       },
     );

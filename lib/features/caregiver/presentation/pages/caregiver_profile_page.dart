@@ -3,12 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/asawicara_scaffold_bg.dart';
 import '../../../../core/widgets/geriatric_primary_button.dart';
 import '../../../../core/widgets/geriatric_secondary_button.dart';
+import '../../../../core/widgets/role_bottom_nav_bars.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
@@ -17,12 +17,6 @@ import '../../../patient/presentation/cubit/patient_cubit.dart';
 
 class CaregiverProfilePage extends StatelessWidget {
   const CaregiverProfilePage({super.key});
-
-  static const List<String> _teamMembers = [
-    'Auf Fajri Ramadhani',
-    'Imas Anisa',
-    'Muhamad Hafiz',
-  ];
 
   Future<void> _openEditProfileSheet(
     BuildContext context,
@@ -176,65 +170,11 @@ class CaregiverProfilePage extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.md),
                 _SectionCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Tentang AsaWicara',
-                              style: textTheme.titleLarge,
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.primaryContainer,
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: Text(
-                              'v2.0.0',
-                              style: textTheme.bodyMedium?.copyWith(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.w700,
-                                fontSize: 13,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        AppConstants.nonDiagnosticDisclaimer,
-                        style: textTheme.bodyMedium?.copyWith(fontSize: 14),
-                      ),
-                      const Divider(height: 24, color: AppColors.border),
-                      Text('Tim Pengembang', style: textTheme.titleLarge),
-                      const SizedBox(height: 10),
-                      ..._teamMembers.map(
-                        (name) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 5),
-                          child: Row(
-                            children: [
-                              const HugeIcon(
-                                icon: HugeIcons.strokeRoundedCheckmarkCircle01,
-                                color: AppColors.primary,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Text(name, style: textTheme.bodyLarge),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  child: _ProfileMenuRow(
+                    icon: HugeIcons.strokeRoundedInformationCircle,
+                    title: 'Tentang & Kredit',
+                    subtitle: 'Informasi aplikasi dan tim pengembang',
+                    onTap: () => context.push('/about'),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
@@ -254,6 +194,7 @@ class CaregiverProfilePage extends StatelessWidget {
           ),
         ),
       ),
+      bottomNavigationBar: const CaregiverBottomNavBar(currentIndex: 3),
     );
   }
 }

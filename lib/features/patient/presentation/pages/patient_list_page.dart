@@ -12,6 +12,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../domain/models/patient_model.dart';
 import '../cubit/patient_cubit.dart';
 import '../cubit/patient_state.dart';
+
 class PatientListPage extends StatelessWidget {
   const PatientListPage({super.key});
   @override
@@ -26,9 +27,7 @@ class PatientListPage extends StatelessWidget {
       ),
       extendBodyBehindAppBar: true,
       body: AsaWicaraBackground(
-        child: SafeArea(
-          child: _buildBody(context, caregiverId, patientState),
-        ),
+        child: SafeArea(child: _buildBody(context, caregiverId, patientState)),
       ),
       bottomNavigationBar: const CaregiverBottomNavBar(currentIndex: 1),
     );
@@ -58,7 +57,7 @@ class PatientListPage extends StatelessWidget {
       return GeriatricEmptyView(
         title: 'Belum Ada Pasien',
         subtitle:
-        'Tambahkan profil pasien lansia terlebih dahulu untuk memulai latihan.',
+            'Tambahkan profil pasien lansia terlebih dahulu untuk memulai latihan.',
         icon: Icons.elderly_rounded,
         actionLabel: 'Tambah Pasien',
         onAction: () => context.push('/patient/form'),
@@ -84,9 +83,8 @@ class PatientListPage extends StatelessWidget {
                 return _PatientManagementTile(
                   patient: patient,
                   isSelected: isSelected,
-                  onSelect: () => context
-                  .read<PatientCubit>()
-                  .selectActivePatient(patient),
+                  onSelect: () =>
+                      context.read<PatientCubit>().selectActivePatient(patient),
                   onEdit: () => context.push('/patient/form', extra: patient),
                 );
               },
@@ -110,16 +108,17 @@ class PatientListPage extends StatelessWidget {
     );
   }
 }
+
 class _PatientManagementTile extends StatelessWidget {
   final PatientModel patient;
   final bool isSelected;
   final VoidCallback onSelect;
   final VoidCallback onEdit;
   const _PatientManagementTile({
-      required this.patient,
-      required this.isSelected,
-      required this.onSelect,
-      required this.onEdit,
+    required this.patient,
+    required this.isSelected,
+    required this.onSelect,
+    required this.onEdit,
   });
   @override
   Widget build(BuildContext context) {
@@ -151,12 +150,12 @@ class _PatientManagementTile extends StatelessWidget {
             CircleAvatar(
               radius: 26,
               backgroundColor: isSelected
-              ? AppColors.primary
-              : AppColors.primaryContainer,
+                  ? AppColors.primary
+                  : AppColors.primaryContainer,
               child: HugeIcon(
                 icon: isSelected
-                ? HugeIcons.strokeRoundedCheckmarkCircle01
-                : HugeIcons.strokeRoundedUser,
+                    ? HugeIcons.strokeRoundedCheckmarkCircle01
+                    : HugeIcons.strokeRoundedUser,
                 color: isSelected ? Colors.white : AppColors.primary,
                 size: 24,
               ),
@@ -203,8 +202,8 @@ class _PatientManagementTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     patient.ageYears != null
-                    ? '${patient.nickname} • ${patient.relationship} • ${patient.ageYears} tahun'
-                    : '${patient.nickname} • ${patient.relationship}',
+                        ? '${patient.nickname} • ${patient.relationship} • ${patient.ageYears} tahun'
+                        : '${patient.nickname} • ${patient.relationship}',
                     style: textTheme.bodyMedium?.copyWith(fontSize: 14),
                   ),
                 ],
@@ -222,7 +221,6 @@ class _PatientManagementTile extends StatelessWidget {
           ],
         ),
       ),
-
     );
   }
 }

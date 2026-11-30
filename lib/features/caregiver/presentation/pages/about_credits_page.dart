@@ -4,6 +4,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/asawicara_scaffold_bg.dart';
+
 class AboutCreditsPage extends StatelessWidget {
   const AboutCreditsPage({super.key});
   static const List<String> _teamMembers = [
@@ -62,7 +63,6 @@ class AboutCreditsPage extends StatelessWidget {
                                   'Versi 2.0.0',
                                   style: textTheme.bodyMedium,
                                 ),
-
                               ],
                             ),
                           ),
@@ -110,7 +110,6 @@ class AboutCreditsPage extends StatelessWidget {
                               ),
                               const SizedBox(width: 10),
                               Text(name, style: textTheme.bodyLarge),
-
                             ],
                           ),
                         ),
@@ -133,6 +132,7 @@ class AboutCreditsPage extends StatelessWidget {
     );
   }
 }
+
 class _InfoCard extends StatelessWidget {
   final Widget child;
   const _InfoCard({required this.child});
@@ -156,5 +156,4 @@ class _InfoCard extends StatelessWidget {
       child: child,
     );
   }
-
 }

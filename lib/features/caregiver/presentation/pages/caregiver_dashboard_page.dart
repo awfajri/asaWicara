@@ -10,12 +10,16 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/geriatric_primary_button.dart';
 import '../../../../core/widgets/geriatric_secondary_button.dart';
 import '../../../../core/widgets/state_feedback_views.dart';
+import '../../../../core/widgets/role_bottom_nav_bars.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../exercise/data/exercise_repository.dart';
+import '../../../history/data/history_repository.dart';
+import '../../../history/domain/models/exercise_history_models.dart';
 import '../../../patient/domain/models/patient_model.dart';
 import '../../../patient/presentation/cubit/patient_cubit.dart';
 import '../../../patient/presentation/cubit/patient_state.dart';
 import '../widgets/patient_switcher_card.dart';
+import '../widgets/recent_activity_section.dart';
 
 class CaregiverDashboardPage extends StatelessWidget {
   const CaregiverDashboardPage({super.key});
@@ -28,6 +32,7 @@ class CaregiverDashboardPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Dasbor Pendamping'),
+        automaticallyImplyLeading: false,
         actions: [
           IconButton(
             tooltip: 'Profil & Pengaturan Pendamping',
@@ -72,12 +77,12 @@ class CaregiverDashboardPage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Halo, ${caregiver?.fullName.isNotEmpty == true ? caregiver!.fullName : "Pendamping"}',
+                    'Halo, ${caregiver?.fullName.isNotEmpty == true ? caregiver!.fullName : "Pendamping"}!',
                     style: Theme.of(context).textTheme.headlineLarge,
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Pilih profil lansia untuk memulai latihan atau melihat riwayat sesi.',
+                    'Kelola aktivitas latihan dan pantau perkembangan pasien yang Anda dampingi.',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: AppSpacing.lg),
@@ -98,7 +103,7 @@ class CaregiverDashboardPage extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   if (activePatient != null) ...[
                     GeriatricPrimaryButton(
-                      label: 'Masuk Mode Pasien (${activePatient.nickname})',
+                      label: 'Buka Mode Pasien',
                       iconWidget: const HugeIcon(
                         icon: HugeIcons.strokeRoundedUser,
                         color: AppColors.onPrimary,
@@ -111,7 +116,7 @@ class CaregiverDashboardPage extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.md),
                     GeriatricSecondaryButton(
-                      label: 'Lihat Riwayat & Rekaman Suara',
+                      label: 'Lihat Riwayat Latihan',
                       iconWidget: const HugeIcon(
                         icon: HugeIcons.strokeRoundedAnalytics01,
                         color: AppColors.primary,
@@ -126,13 +131,13 @@ class CaregiverDashboardPage extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: AppSpacing.xl),
-                  const _CaregiverNoteCard(),
                 ],
               ),
             );
           },
         ),
       ),
+      bottomNavigationBar: const CaregiverBottomNavBar(currentIndex: 0),
     );
   }
 }
@@ -159,61 +164,108 @@ class _PatientSwitcherWithWeeklyCount extends StatefulWidget {
 
 class _PatientSwitcherWithWeeklyCountState
     extends State<_PatientSwitcherWithWeeklyCount> {
-  late Future<int>? _weeklySessionsFuture;
-  String? _countedPatientId;
+  final _repository = HistoryRepository(Supabase.instance.client);
+  List<ExerciseSessionModel> _sessions = const [];
+  bool _isLoading = false;
+  String? _errorMessage;
+  String? _loadedPatientId;
 
   @override
   void initState() {
     super.initState();
-    _refreshWeeklyCount();
+    _fetchSessions();
   }
 
   @override
   void didUpdateWidget(covariant _PatientSwitcherWithWeeklyCount oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.activePatient?.id != widget.activePatient?.id) {
-      _refreshWeeklyCount();
+      _fetchSessions();
     }
   }
 
-  void _refreshWeeklyCount() {
-    _countedPatientId = widget.activePatient?.id;
-    final patientId = _countedPatientId;
-    _weeklySessionsFuture = patientId == null
-        ? null
-        : ExerciseRepository(
-            Supabase.instance.client,
-          ).fetchWeeklyCompletedSessionsCount(patientId);
+  Future<void> _fetchSessions() async {
+    final patientId = widget.activePatient?.id;
+    _loadedPatientId = patientId;
+    if (patientId == null) {
+      if (mounted) {
+        setState(() {
+          _sessions = const [];
+          _isLoading = false;
+          _errorMessage = null;
+        });
+      }
+      return;
+    }
+
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _errorMessage = null;
+      });
+    }
+
+    try {
+      final sessions = await _repository.fetchSessionsByPatient(patientId);
+      if (!mounted || _loadedPatientId != patientId) return;
+      setState(() {
+        _sessions = sessions;
+        _isLoading = false;
+      });
+    } on AppException catch (error) {
+      if (!mounted || _loadedPatientId != patientId) return;
+      setState(() {
+        _errorMessage = error.message;
+        _isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted || _loadedPatientId != patientId) return;
+      setState(() {
+        _errorMessage = 'Gagal memuat aktivitas latihan.';
+        _isLoading = false;
+      });
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final future = _weeklySessionsFuture;
-    if (future == null) {
-      return PatientSwitcherCard(
-        patients: widget.patients,
-        activePatient: widget.activePatient,
-        onSelectPatient: widget.onSelectPatient,
-        onAddPatient: widget.onAddPatient,
-        onEditActivePatient: widget.onEditActivePatient,
-      );
-    }
+    final completed = _sessions.where((session) => session.isCompleted).toList()
+      ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
+    final sevenDaysAgo = DateTime.now().subtract(const Duration(days: 7));
+    final weeklyCompletedCount = completed
+        .where((session) => session.startedAt.isAfter(sevenDaysAgo))
+        .length;
+    final latestCompletedAt = completed.isEmpty
+        ? null
+        : completed.first.startedAt;
 
-    return FutureBuilder<int>(
-      future: future,
-      builder: (context, snapshot) => PatientSwitcherCard(
-        patients: widget.patients,
-        activePatient: widget.activePatient,
-        weeklySessionsCount: snapshot.data ?? 0,
-        isLoadingWeeklySessions:
-            snapshot.connectionState == ConnectionState.waiting,
-        weeklySessionsError: snapshot.hasError
-            ? snapshot.error.toString()
-            : null,
-        onSelectPatient: widget.onSelectPatient,
-        onAddPatient: widget.onAddPatient,
-        onEditActivePatient: widget.onEditActivePatient,
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PatientSwitcherCard(
+          patients: widget.patients,
+          activePatient: widget.activePatient,
+          weeklyCompletedCount: weeklyCompletedCount,
+          latestCompletedAt: latestCompletedAt,
+          hasAnyHistory: _sessions.isNotEmpty,
+          onSelectPatient: widget.onSelectPatient,
+          onAddPatient: widget.onAddPatient,
+          onEditActivePatient: widget.onEditActivePatient,
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        if (widget.activePatient != null)
+          RecentActivitySection(
+            maxItems: 2,
+            patientNickname: widget.activePatient!.nickname,
+            sessions: _sessions,
+            isLoading: _isLoading,
+            errorMessage: _errorMessage,
+            onRetry: _fetchSessions,
+            onSeeAll: () => context.push('/history'),
+            onSessionTap: (session) =>
+                context.push('/history/detail', extra: session),
+          ),
+      ],
     );
   }
 }
@@ -326,32 +378,26 @@ class _CaregiverFeedbackCardState extends State<_CaregiverFeedbackCard> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      'Pesan untuk ${widget.patientNickname}',
-                      style: textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Tulis pesan',
-                    onPressed: _isSaving ? null : _editFeedback,
-                    icon: _isSaving
-                        ? const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : const HugeIcon(
-                            icon: HugeIcons.strokeRoundedPencilEdit01,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Pesan Penyemangat',
+                          style: textTheme.titleLarge?.copyWith(
                             color: Colors.white,
-                            size: 19,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
                           ),
+                        ),
+                        Text(
+                          'Untuk ${widget.patientNickname}',
+                          style: textTheme.bodyMedium?.copyWith(
+                            color: Colors.white,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -385,13 +431,41 @@ class _CaregiverFeedbackCardState extends State<_CaregiverFeedbackCard> {
                   }
 
                   final feedback = snapshot.data;
-                  return Text(
-                    feedback ??
-                        'Belum ada pesan. Tulis pesan penyemangat untuk pasien.',
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: AppColors.textPrimary,
-                      fontSize: 14,
-                    ),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        feedback ??
+                            'Belum ada pesan. Tulis pesan penyemangat untuk pasien.',
+                        style: textTheme.bodyMedium?.copyWith(
+                          color: AppColors.textPrimary,
+                          fontSize: 14,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: _isSaving ? null : _editFeedback,
+                          icon: _isSaving
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const HugeIcon(
+                                  icon: HugeIcons.strokeRoundedPencilEdit01,
+                                  color: AppColors.primary,
+                                  size: 18,
+                                ),
+                          label: Text(
+                            feedback == null ? '+ Tulis Pesan' : 'Ubah Pesan',
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
@@ -454,75 +528,6 @@ class _FeedbackEditorDialogState extends State<_FeedbackEditorDialog> {
           child: const Text('Simpan'),
         ),
       ],
-    );
-  }
-}
-
-class _CaregiverNoteCard extends StatelessWidget {
-  const _CaregiverNoteCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.cardShadow,
-            blurRadius: 18,
-            offset: Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(22),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [AppColors.bannerStart, AppColors.bannerEnd],
-                ),
-              ),
-              child: Row(
-                children: [
-                  const HugeIcon(
-                    icon: HugeIcons.strokeRoundedShield01,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'Catatan Pendampingan',
-                    style: textTheme.titleLarge?.copyWith(
-                      color: Colors.white,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                'AsaWicara mendampingi latihan artikulasi mandiri di rumah dan bukan alat diagnosis medis.',
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.textPrimary,
-                  fontSize: 14,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
