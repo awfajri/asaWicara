@@ -200,7 +200,7 @@ class _VowelDisplayCardState extends State<VowelDisplayCard> {
                   ? 'Memuat audio contoh...'
                   : _isPlayingSample
                   ? 'Hentikan Contoh Suara'
-                  : 'Dengar Contoh Suara',
+                  : 'Dengarkan Contoh Suara',
             ),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,

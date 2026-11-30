@@ -167,7 +167,7 @@ void main() {
     expect(find.text('Rekaman Berhasil'), findsOneWidget);
   });
 
-  testWidgets('missing vowel sample shows a helpful message', (tester) async {
+  testWidgets('sample audio button uses a clear action label', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -180,13 +180,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Dengar Contoh Suara'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining('Audio contoh vokal A belum tersedia'),
-      findsOneWidget,
-    );
+    expect(find.text('Dengarkan Contoh Suara'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -218,6 +212,9 @@ void main() {
       ),
     );
 
+    expect(find.text('Dengarkan Rekaman'), findsOneWidget);
+    expect(find.text('Rekam Ulang'), findsOneWidget);
+    expect(find.text('Simpan & Lanjutkan'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

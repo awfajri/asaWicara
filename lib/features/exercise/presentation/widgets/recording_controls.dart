@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/widgets/geriatric_primary_button.dart';
-import '../../../../core/widgets/geriatric_secondary_button.dart';
 import '../bloc/exercise_state.dart';
 
 class RecordingControls extends StatelessWidget {
@@ -55,33 +54,39 @@ class RecordingControls extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: GeriatricSecondaryButton(
-                  label: isPlaying ? 'Memutar...' : 'Putar Ulang',
-                  icon: Icons.replay_rounded,
+                child: _SecondaryActionTile(
+                  label: isPlaying ? 'Sedang Diputar' : 'Dengarkan Rekaman',
+                  icon: Icons.play_circle_outline_rounded,
                   onPressed: (isPlaying || isUploading) ? null : onPlayPreview,
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: GeriatricSecondaryButton(
+                child: _SecondaryActionTile(
                   label: 'Rekam Ulang',
-                  icon: Icons.refresh_rounded,
+                  icon: Icons.mic_none_rounded,
                   onPressed: isUploading ? null : onRetake,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.md),
           GeriatricPrimaryButton(
             label: state.isLastVowel
-                ? 'Selesai & Simpan'
-                : 'Selesai & Lanjutkan',
-            icon: Icons.check_circle_outline_rounded,
+                ? 'Simpan & Selesaikan'
+                : 'Simpan & Lanjutkan',
+            icon: state.isLastVowel
+                ? Icons.check_rounded
+                : Icons.arrow_forward_rounded,
             isLoading: isUploading,
             onPressed: isUploading ? null : onSaveAndNext,
           ),
           const SizedBox(height: 10),
-          Text('Ketuk untuk menyimpan rekaman ini', style: helperStyle),
+          Text(
+            'Rekaman akan disimpan sebelum lanjut.',
+            textAlign: TextAlign.center,
+            style: helperStyle,
+          ),
         ],
       );
     }
@@ -99,6 +104,55 @@ class RecordingControls extends StatelessWidget {
           style: helperStyle,
         ),
       ],
+    );
+  }
+}
+
+class _SecondaryActionTile extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback? onPressed;
+
+  const _SecondaryActionTile({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final contentColor = onPressed == null
+        ? AppColors.primary.withValues(alpha: 0.45)
+        : AppColors.primary;
+
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.primaryContainer,
+        foregroundColor: contentColor,
+        side: BorderSide(color: contentColor, width: 1.5),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        minimumSize: const Size(0, 74),
+      ),
+      onPressed: onPressed,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 24, color: contentColor),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: contentColor,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
