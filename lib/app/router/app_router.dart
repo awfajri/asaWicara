@@ -10,11 +10,15 @@ import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/auth/presentation/pages/splash_page.dart';
+import '../../features/caregiver/presentation/pages/about_credits_page.dart';
 import '../../features/caregiver/presentation/pages/caregiver_dashboard_page.dart';
 import '../../features/caregiver/presentation/pages/caregiver_profile_page.dart';
 import '../../features/patient/domain/models/patient_model.dart';
 import '../../features/patient/presentation/pages/patient_form_page.dart';
 import '../../features/patient/presentation/pages/patient_home_page.dart';
+import '../../features/patient/presentation/pages/patient_list_page.dart';
+import '../../features/patient/presentation/pages/patient_progress_page.dart';
+import '../../features/patient/presentation/pages/patient_profile_page.dart';
 import '../../features/exercise/presentation/pages/exercise_page.dart';
 import '../../features/exercise/presentation/pages/exercise_completion_page.dart';
 import '../../features/history/presentation/pages/history_page.dart';
@@ -82,6 +86,19 @@ class AppRouter {
         builder: (_, state) =>
             HistoryDetailPage(session: state.extra as ExerciseSessionModel),
       ),
+      GoRoute(
+        path: '/caregiver/patients',
+        builder: (_, _) => const PatientListPage(),
+      ),
+      GoRoute(
+        path: '/patient/progress',
+        builder: (_, _) => const PatientProgressPage(),
+      ),
+      GoRoute(
+        path: '/patient/profile',
+        builder: (_, _) => const PatientProfilePage(),
+      ),
+      GoRoute(path: '/about', builder: (_, _) => const AboutCreditsPage()),
     ],
   );
 

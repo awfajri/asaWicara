@@ -7,17 +7,58 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
+import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/asawicara_scaffold_bg.dart';
 import '../../../../core/widgets/audio_waveform_widget.dart';
 import '../../../../core/widgets/geriatric_primary_button.dart';
 import '../../../../core/widgets/geriatric_secondary_button.dart';
-import '../../../exercise/data/exercise_repository.dart';
+import '../../../../core/widgets/role_bottom_nav_bars.dart';
 import '../../../caregiver/presentation/widgets/exit_patient_mode_dialog.dart';
+import '../../../exercise/data/exercise_repository.dart';
+import '../../../history/data/history_repository.dart';
+import '../../../history/domain/models/exercise_history_models.dart';
+import '../../../caregiver/presentation/widgets/recent_activity_section.dart';
 import '../cubit/patient_cubit.dart';
-import '../widgets/patient_floating_nav_bar.dart';
 
-class PatientHomePage extends StatelessWidget {
+class PatientHomePage extends StatefulWidget {
   const PatientHomePage({super.key});
+
+  @override
+  State<PatientHomePage> createState() => _PatientHomePageState();
+}
+
+class _PatientHomePageState extends State<PatientHomePage> {
+  late final HistoryRepository _historyRepository;
+  Future<List<ExerciseSessionModel>>? _sessionsFuture;
+  String? _loadedPatientId;
+
+  @override
+  void initState() {
+    super.initState();
+    _historyRepository = HistoryRepository(Supabase.instance.client);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+  }
+
+  @override
+  void didUpdateWidget(covariant PatientHomePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+  }
+
+  void _syncSessions(String patientId) {
+    if (_loadedPatientId == patientId && _sessionsFuture != null) return;
+    _loadedPatientId = patientId;
+    _sessionsFuture = _historyRepository.fetchSessionsByPatient(patientId);
+  }
+
+  void _retrySessions(String patientId) {
+    setState(() {
+      _sessionsFuture = _historyRepository.fetchSessionsByPatient(patientId);
+    });
+  }
 
   Future<void> _handleExitPatientMode(BuildContext context) async {
     final shouldExit = await showDialog<bool>(
@@ -35,6 +76,9 @@ class PatientHomePage extends StatelessWidget {
     final activePatient = context.select(
       (PatientCubit cubit) => cubit.state.activePatient,
     );
+    if (activePatient != null) {
+      _syncSessions(activePatient.id);
+    }
     final nickname = activePatient?.nickname ?? 'Bapak/Ibu';
     final textTheme = Theme.of(context).textTheme;
 
@@ -83,6 +127,17 @@ class PatientHomePage extends StatelessWidget {
                                       fontSize: 17,
                                     ),
                                   ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    DateFormatter.formatDateOnly(
+                                      DateTime.now(),
+                                    ),
+                                    style: textTheme.bodyMedium?.copyWith(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
                                 ],
                               ),
                             ),
@@ -189,19 +244,60 @@ class PatientHomePage extends StatelessWidget {
                         const SizedBox(height: AppSpacing.md),
                         if (activePatient != null)
                           _PatientFeedbackCard(patientId: activePatient.id),
+                        const SizedBox(height: AppSpacing.md),
+                        if (activePatient != null) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          FutureBuilder<List<ExerciseSessionModel>>(
+                            future: _sessionsFuture,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return RecentActivitySection(
+                                  title: 'Aktivitas Terakhir',
+                                  maxItems: 1,
+                                  patientNickname: activePatient.nickname,
+                                  sessions: const [],
+                                  isLoading: true,
+                                  onSeeAll: () => context.push('/history'),
+                                );
+                              }
+                              if (snapshot.hasError) {
+                                return RecentActivitySection(
+                                  title: 'Aktivitas Terakhir',
+                                  maxItems: 1,
+                                  patientNickname: activePatient.nickname,
+                                  sessions: const [],
+                                  errorMessage:
+                                      'Gagal memuat aktivitas latihan.',
+                                  onRetry: () =>
+                                      _retrySessions(activePatient.id),
+                                  onSeeAll: () => context.push('/history'),
+                                );
+                              }
+                              final sessions = snapshot.data ?? const [];
+                              return RecentActivitySection(
+                                title: 'Aktivitas Terakhir',
+                                maxItems: 1,
+                                patientNickname: activePatient.nickname,
+                                sessions: sessions,
+                                onSeeAll: () => context.push('/history'),
+                                onSessionTap: (session) => context.push(
+                                  '/history/detail',
+                                  extra: session,
+                                ),
+                              );
+                            },
+                          ),
+                        ],
                       ],
                     ),
                   ),
-                ),
-                PatientFloatingNavBar(
-                  onExerciseTap: () => context.push('/patient/exercise'),
-                  onHistoryTap: () => context.push('/history'),
-                  onExitPatientModeTap: () => _handleExitPatientMode(context),
                 ),
               ],
             ),
           ),
         ),
+        bottomNavigationBar: const PatientBottomNavBar(currentIndex: 0),
       ),
     );
   }
